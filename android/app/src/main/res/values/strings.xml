@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">RekapKas Kontraktor</string>
+    <string name="title_activity_main">RekapKas Kontraktor</string>
+    <string name="package_name">com.rekapkas.kontraktor</string>
+    <string name="custom_url_scheme">com.rekapkas.kontraktor</string>
+</resources>
