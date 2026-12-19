@@ -1,3 +1,4 @@
+import { saveExcelFile } from './saveExcelFile';
 import ExcelJS from 'exceljs';
 
 const RUPIAH_FMT = '"Rp" #,##0';
@@ -218,10 +219,5 @@ export async function exportRekapExcel({ project, entries }) {
 
   const buf = await wb.xlsx.writeBuffer();
   const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `RekapKas_${project.namaProyek.replace(/\s+/g, '_')}.xlsx`;
-  a.click();
-  URL.revokeObjectURL(url);
+  await saveExcelFile(blob, `RekapKas_${project.namaProyek.replace(/\s+/g, '_')}.xlsx`);
 }
