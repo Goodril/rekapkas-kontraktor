@@ -24,3 +24,11 @@ dist-ssr
 *.sw?
 node_modules/
 dist/
+
+# Android / Capacitor build & env
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+.env
