@@ -1,10 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFFFFF" id="meta-theme-color" />
+    <meta name="description" content="RekapKas Kontraktor — Pencatatan arus kas, scan nota multi-foto, dan laporan Excel mingguan offline-first." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>kontraktor-rekap-app</title>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>RekapKas Kontraktor</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('rekapkas_theme_v1');
+          if (t === 'dark') {
+            document.documentElement.classList.add('dark');
+            var m = document.getElementById('meta-theme-color');
+            if (m) m.setAttribute('content', '#030617');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

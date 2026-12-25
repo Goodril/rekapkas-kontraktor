@@ -1,95 +1,61 @@
-# RekapKas Kontraktor
+# RekapKas Kontraktor v2
 
-Aplikasi pencatatan arus kas dan rekap nota belanja proyek konstruksi yang berjalan di browser maupun sebagai aplikasi Android (APK) melalui Capacitor. Dibangun untuk merapikan rekap nota harian ke laporan Excel mingguan secara offline-first, ringan, dan terpisah di perangkat masing-masing pengguna.
+Aplikasi pencatatan arus kas, scan nota multi-foto berbasis Gemini AI, dan ekspor laporan Excel mingguan untuk proyek konstruksi. Berjalan offline-first di browser maupun sebagai aplikasi Android (APK) melalui Capacitor.
 
-## Latar Belakang
+## Yang Baru di v2.0
 
-Di lapangan, nota belanja material, upah, dan operasional proyek sering menumpuk per hari dalam berbagai format. RekapKas Kontraktor menyatukan pencatatan deposit, pengeluaran, pengecekan typo nota, pengelompokan mingguan otomatis, hingga pembuatan laporan Excel (`.xlsx`) terstruktur langsung dari perangkat Android tanpa bergantung pada server eksternal.
-
-## Fitur Utama
-
-- **Arus Kas & Master Supplier:** Pencatatan pemasukan (deposit), pengeluaran, serta pengelolaan daftar supplier per proyek.
-- **Pengelompokan Mingguan Dinamis:** Tanggal default menyesuaikan hari saat aplikasi dibuka, dan tanggal mulai proyek (`startDate`) dapat diatur ulang dengan filter riwayat per minggu.
-- **Alur Draft Koreksi Nota:** Setiap entri nota masuk ke tahap pengecekan sebelum disahkan ke rekap untuk meminimalkan typo nominal, tanggal, atau nama supplier.
-- **Toggle Titipan DO:** Memisahkan transaksi *Titipan DO* agar tetap tercatat di riwayat dan laporan supplier, tetapi dikecualikan dari total pengeluaran efektif.
-- **Ekspor Excel Multi-Sheet (`.xlsx`):** Menggunakan `exceljs` untuk menghasilkan workbook terstruktur siap kirim langsung dari aplikasi.
-- **Simpan / Bagikan Native di Android:** Menggunakan `@capacitor/filesystem` dan `@capacitor/share` saat berjalan di APK agar file `.xlsx` membuka panel Simpan/Bagikan bawaan Android (unduhan browser standar tetap aktif saat dibuka di web).
-- **Penyimpanan Lokal (Offline-First):** Data tersimpan di `localStorage` perangkat (`rekapkas_kontraktor_v1`) tanpa koneksi internet maupun database eksternal. Setiap perangkat memulai dengan ruang kerja kosong tanpa data pribadi bawaan.
+- **Identitas Visual & Logo Baru:** Ikon squircle & round adaptif Android (deep slate + emerald glow), splash screen Android 8–12+, favicon vektor, serta manifest PWA.
+- **Tampilan Modern + Mode Dark OLED:** Default **Light Mode** yang bersih dengan *toggle* ke **Dark OLED** (`#030617`) di menu garis tiga maupun Pengaturan.
+- **Navigasi Profesional:** Header dengan logo di kiri atas & menu hamburger di kanan atas, *slide-over drawer*, dan *bottom navigation bar* 4 tab (`Beranda`, `Scan Nota`, `Riwayat`, `Kas`).
+- **Scan Nota Multi-Foto & Instruksi AI:** Unggah beberapa foto nota sekaligus dengan kompresi otomatis sisi klien, kolom catatan/instruksi khusus AI, dan pembersih JSON tahan banting (angka Rupiah, titik ribuan, *code fence*).
+- **Perbaikan Bug Kritis:**
+  - Nominal **Titipan DO** kini tetap tersimpan utuh di KPI, `RINGKASAN_ARUS_KAS`, `REKAP_PENGELUARAN`, `MINGGU_N`, dan `DATA_SUPPLIER` (hanya dikecualikan dari pengeluaran efektif & saldo).
+  - Ekspor & Backup JSON di Android APK menggunakan jalur native `@capacitor/filesystem` + `@capacitor/share`.
+  - Restore JSON tidak lagi menghapus `Gemini API Key` lokal jika file cadangan tidak menyertakan key.
+  - Penambahan `values/colors.xml` dan `values-v31/styles.xml` untuk mencegah kegagalan resource linking saat build APK.
+  - Sheet baru **`REKAP_KATEGORI`** di file Excel (`.xlsx`).
+- **Edit Transaksi & Manajemen Supplier Lengkap:** Pencarian riwayat, filter minggu/status/kategori, edit transaksi langsung, *rename* supplier otomatis (*cascade*), serta mode *Merge/Replace* saat memulihkan JSON.
 
 ## Struktur Laporan Excel (`.xlsx`)
 
 | Sheet | Isi |
 | --- | --- |
-| `RINGKASAN_ARUS_KAS` | Ringkasan pemasukan (deposit), total pengeluaran efektif, dan saldo proyek |
-| `REKAP_PENGELUARAN` | Rekapitulasi total pengeluaran per minggu |
-| `MINGGU_1` .. `MINGGU_N` | Rincian transaksi harian yang dikelompokkan sesuai minggu berjalan |
-| `DATA_SUPPLIER` | Rekap jumlah transaksi, nilai pengeluaran efektif, dan nilai Titipan DO per supplier |
+| `RINGKASAN_ARUS_KAS` | Kartu KPI, kas masuk, kas keluar efektif, saldo berjalan, dan keterangan Titipan DO |
+| `REKAP_PENGELUARAN` | Rekap pengeluaran material/operasional, upah, dan info Titipan DO per minggu |
+| `REKAP_KATEGORI` | Breakdown jumlah transaksi, nominal, porsi (%), dan Titipan DO per kategori |
+| `MINGGU_1` .. `MINGGU_N` | Rincian transaksi harian per minggu dengan subtotal efektif + baris info DO |
+| `DATA_SUPPLIER` | Rekap jumlah transaksi, pengeluaran efektif, Titipan DO, dan nilai bruto per supplier |
+
+## Privasi & Keamanan Data
+
+- Seluruh data disimpan secara lokal (`localStorage` dengan kunci `rekapkas_kontraktor_v1`) — tidak ada server eksternal yang menyimpan transaksi Anda.
+- Backup JSON secara default **tidak** menyertakan Gemini API Key agar aman dibagikan.
+- Aturan `.gitignore` memblokir file backup JSON, CSV, Excel, keystore, dan folder foto nota agar tidak pernah terunggah ke repositori publik.
 
 ## Teknologi
 
-- **Frontend:** React, Vite, Tailwind CSS v4
-- **Spreadsheet:** ExcelJS (`exceljs`)
+- **Frontend:** React 19, Vite, Tailwind CSS v4
+- **Ikon & Spreadsheet:** Lucide React, ExcelJS
 - **Runtime Android:** Capacitor (`@capacitor/core`, `@capacitor/android`, `@capacitor/filesystem`, `@capacitor/share`)
-- **Penyimpanan:** Web `localStorage`
-- **Otomatisasi Build APK:** GitHub Actions (`ubuntu-latest`, Node.js 24, Java 21 Temurin, Android SDK bawaan runner)
-
-## Panduan Penggunaan
-
-### 1. Instalasi di Android
-1. Unduh file `app-debug.apk` dari halaman **Releases** repo ini (atau ekstrak dari artefak `rekapkas-kontraktor-apk` di tab **Actions**).
-2. Instal APK pada perangkat Android. Jika muncul peringatan sumber tidak dikenal karena distribusi di luar Play Store, izinkan instalasi.
-3. Buka aplikasi; pada penggunaan pertama, seluruh data dalam keadaan kosong.
-
-### 2. Pengaturan Awal Proyek
-1. Isi **nama proyek** dan sesuaikan **tanggal mulai proyek (`startDate`)** untuk pembagian otomatis `MINGGU_1`, `MINGGU_2`, dan seterusnya.
-2. Tambahkan daftar **supplier** yang rutin digunakan agar pencatatan konsisten.
-
-### 3. Mencatat Transaksi & Koreksi Nota
-1. Masukkan **deposit / pemasukan** proyek bila ada dana masuk.
-2. Untuk pengeluaran, gunakan alur **Draft Koreksi Nota**: periksa tanggal, nama supplier, uraian, dan nominal sebelum menyimpan ke rekap utama.
-3. Aktifkan *toggle* **Titipan DO** jika transaksi tidak dihitung sebagai pengeluaran efektif proyek.
-4. Gunakan **filter per minggu** pada riwayat untuk memeriksa transaksi periode tertentu.
-
-### 4. Ekspor Laporan `.xlsx`
-1. Tekan tombol **Export .xlsx**.
-2. Di **Android APK**, panel **Simpan atau Bagikan File Excel** bawaan sistem akan terbuka untuk menyimpan file ke Pengelola File/Download, Google Drive, atau mengirim lewat WhatsApp.
-3. Di **browser web**, file `.xlsx` terunduh otomatis seperti unduhan standar.
-
-### 5. Catatan Data Lokal
-- Data tersimpan otomatis antar-sesi maupun setelah perangkat di-*restart* tanpa perlu *backup* manual ke server.
-- Data akan terhapus jika pengguna melakukan **Hapus Data / Clear Storage** atau **uninstall**.
-- Saat memperbarui ke APK baru dengan tanda tangan yang sama, instal menimpa aplikasi lama tanpa *uninstall*.
+- **Otomatisasi Build APK:** GitHub Actions (`ubuntu-latest`, Node.js 24, Java 21 Temurin)
 
 ## Build & Menjalankan Secara Lokal
 
-### Prasyarat
-- Node.js **>= 24** (syarat Capacitor CLI)
-- npm
-
-### Versi Web
 ```bash
-git clone [https://github.com/Goodril/rekapkas-kontraktor.git](https://github.com/Goodril/rekapkas-kontraktor.git)
+git clone https://github.com/Goodril/rekapkas-kontraktor.git
 cd rekapkas-kontraktor
 npm install
 npm run dev
 ```
 
-### Build Produksi & Sinkronisasi Android
+Untuk produksi web & sinkronisasi Android:
+
 ```bash
 npm run build
 npx cap sync android
 ```
 
-### Build APK Otomatis (GitHub Actions)
-Workflow di `.github/workflows/build-apk.yml` berjalan otomatis pada setiap `push` ke branch `main` atau manual lewat **Actions → Build Android APK → Run workflow**:
-1. Menyiapkan Node.js 24, Java 21 (Temurin), dan mengarahkan `android/local.properties` ke Android SDK bawaan runner.
-2. Menjalankan instalasi dependensi, `npm run build`, dan `npx cap sync android`.
-3. Mengompilasi `./gradlew assembleDebug` dan mengunggah `app-debug.apk` sebagai artefak `rekapkas-kontraktor-apk`.
-
-## Keterbatasan & Rencana Pengembangan
-
-- **Signing rilis:** Build otomatis saat ini menghasilkan `app-debug.apk`. Untuk distribusi publik jangka panjang, disarankan menggunakan *release keystore* tetap via GitHub Secrets agar pembaruan APK dapat selalu diinstal menimpa tanpa konflik tanda tangan.
-- **Cadangan lintas perangkat:** Karena penyimpanan bersifat lokal, fitur impor/ekspor cadangan JSON atau sinkronisasi cloud opsional dapat ditambahkan pada pembaruan berikutnya.
+Untuk build APK otomatis lewat GitHub Actions: push ke branch `main` atau jalankan manual lewat **Actions → Build Android APK → Run workflow**. File `app-debug.apk` akan tersedia sebagai artefak `rekapkas-kontraktor-apk`.
 
 ## Lisensi
 
